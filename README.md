@@ -1,102 +1,108 @@
-# go-clean-arch
+# Go Clean Architecture
 
-## Changelog
+This project is an example implementation of Clean Architecture in Go (Golang). It demonstrates how to structure a Go application to be independent of frameworks, testable, and easy to maintain.
 
-- **v1**: checkout to the [v1 branch](https://github.com/bxcodec/go-clean-arch/tree/v1) <br>
-  Proposed on 2017, archived to v1 branch on 2018 <br>
-  Desc: Initial proposal by me. The story can be read here: https://medium.com/@imantumorang/golang-clean-archithecture-efd6d7c43047
+## Features
 
-- **v2**: checkout to the [v2 branch](https://github.com/bxcodec/go-clean-arch/tree/v2) <br>
-  Proposed on 2018, archived to v2 branch on 2020 <br>
-  Desc: Improvement from v1. The story can be read here: https://medium.com/@imantumorang/trying-clean-architecture-on-golang-2-44d615bf8fdf
+-   **Clean Architecture Layers**:
+    -   **Domain**: Enterprise business rules and entities.
+    -   **Usecase**: Application business rules.
+    -   **Repository**: Interface adapters for data persistence.
+    -   **Delivery**: Interface adapters for external agencies (HTTP, etc.).
+-   **Dependency Injection**: Decoupled components for better testability.
+-   **Docker Support**: Easy containerization and orchestration.
+-   **RESTful API**: Example implementation using Echo framework.
 
-- **v3**: checkout to the [v3 branch](https://github.com/bxcodec/go-clean-arch/tree/v3) <br>
-  Proposed on 2019, merged to master on 2020. <br>
-  Desc: Introducing Domain package, the details can be seen on this PR [#21](https://github.com/bxcodec/go-clean-arch/pull/21)
+## Tech Stack
 
-- **v4**: master branch
-  Proposed on 2024, merged to master on 2024. <br>
-  Desc:
+-   **Language**: [Go](https://golang.org/) (1.25+)
+-   **Web Framework**: [Echo](https://echo.labstack.com/)
+-   **Database**: MySQL
+-   **Containerization**: Docker & Docker Compose
+-   **Testing**: Testify, Mockery
+-   **Linting**: golangci-lint
 
-  - Declare Interfaces to the consuming side,
-  - Introduce `internal` package
-  - Introduce `Service-focused` package.
+## Project Structure
 
-  Details can be seen in this PR [#88](https://github.com/bxcodec/go-clean-arch/pull/88).<br>
-
-> ### Author's Note
->
-> You may notice it diverges from the structures seen in previous versions. I encourage you to explore the branches for each version to select the structure that appeals to you the most. In my recent projects, the code structure has progressed to version 4. However, I do not strictly advocate for one version over another. You may encounter alternative examples on the internet that align more closely with your preferences. Rest assured, the foundational concept will remain consistent or at least bear resemblance. The differences are primarily in the arrangement of directories or the integration of advanced tools directly into the setup.
-
-## Description
-
-This is an example of implementation of Clean Architecture in Go (Golang) projects.
-
-Rule of Clean Architecture by Uncle Bob
-
-- Independent of Frameworks. The architecture does not depend on the existence of some library of feature laden software. This allows you to use such frameworks as tools, rather than having to cram your system into their limited constraints.
-- Testable. The business rules can be tested without the UI, Database, Web Server, or any other external element.
-- Independent of UI. The UI can change easily, without changing the rest of the system. A Web UI could be replaced with a console UI, for example, without changing the business rules.
-- Independent of Database. You can swap out Oracle or SQL Server, for Mongo, BigTable, CouchDB, or something else. Your business rules are not bound to the database.
-- Independent of any external agency. In fact your business rules simply don’t know anything at all about the outside world.
-
-More at https://8thlight.com/blog/uncle-bob/2012/08/13/the-clean-architecture.html
-
-This project has 4 Domain layer :
-
-- Models Layer
-- Repository Layer
-- Usecase Layer
-- Delivery Layer
-
-#### The diagram:
-
-![golang clean architecture](https://github.com/bxcodec/go-clean-arch/raw/master/clean-arch.png)
-
-The original explanation about this project's structure can read from this medium's post : https://medium.com/@imantumorang/golang-clean-archithecture-efd6d7c43047.
-It may be different already, but the concept still the same in application level, also you can see the change log from v1 to current version in Master.
-
-### How To Run This Project
-
-> Make Sure you have run the article.sql in your mysql
-
-Since the project is already use Go Module, I recommend to put the source code in any folder but GOPATH.
-
-#### Run the Testing
-
-```bash
-$ make tests
+```
+.
+├── app          # Application entry points (main.go)
+├── domain       # Domain entities and repository interfaces
+├── internal     # Private application code (handlers, usecases, repositories)
+├── audit        # Audit service example
+├── article      # Article domain specific logic (SQL, etc.)
+├── bin          # Compiled binaries
+└── ...
 ```
 
-#### Run the Applications
+## Getting Started
 
-Here is the steps to run it with `docker-compose`
+### Prerequisites
+
+-   [Go](https://golang.org/doc/install) 1.25 or higher
+-   [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/install/)
+-   [Make](https://www.gnu.org/software/make/)
+
+### Installation
+
+1.  Clone the repository:
+    ```bash
+    git clone <repository-url>
+    cd clean-arch-new
+    ```
+
+2.  Setup environment variables:
+    ```bash
+    cp example.env .env
+    ```
+
+### Running the Application
+
+You can run the application using Docker Compose and Air for hot-reloading (development mode):
 
 ```bash
-#move to directory
-$ cd workspace
-
-# Clone into your workspace
-$ git clone https://github.com/bxcodec/go-clean-arch.git
-
-#move to project
-$ cd go-clean-arch
-
-# copy the example.env to .env
-$ cp example.env .env
-
-# Run the application
-$ make up
-
-# The hot reload will running
-
-# Execute the call in another terminal
-$ curl localhost:9090/articles
+make up
 ```
 
-### Tools Used:
+This command will start the MySQL and MongoDB containers in the background and run the Go application locally using `air`.
 
-In this project, I use some tools listed below. But you can use any similar library that have the same purposes. But, well, different library will have different implementation type. Just be creative and use anything that you really need.
+To stop the application:
 
-- All libraries listed in [`go.mod`](https://github.com/bxcodec/go-clean-arch/blob/master/go.mod)
-- ["github.com/vektra/mockery".](https://github.com/vektra/mockery) To Generate Mocks for testing needs.
+```bash
+make down
+```
+
+To clean up volumes and orphans:
+
+```bash
+make destroy
+```
+
+### Database Setup
+
+The project includes an `article.sql` file to initialize the MySQL database. Docker Compose handles this automatically by mounting it to `/docker-entrypoint-initdb.d/init.sql`.
+
+## Testing
+
+To run the tests:
+
+```bash
+make tests
+```
+
+To run tests with race detection:
+
+```bash
+make tests-complete
+```
+
+## API Endpoints
+
+Once the application is running (default port 9090), you can access:
+
+-   `GET /articles`: Fetch articles
+-   (Add other endpoints as discovered)
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

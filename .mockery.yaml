@@ -1,0 +1,6 @@
+dir: "{{.InterfaceDir}}/mocks"
+outpkg: "{{.PackageName}}"
+with-expecter: True
+issue-845-fix: True
+resolve-type-alias: False
+inpackage: true

@@ -4,13 +4,18 @@ import (
 	"database/sql"
 	"fmt"
 	"log"
+	"log/slog"
 	"net/url"
 	"os"
 	"strconv"
 	"time"
 
+	"github.com/bxcodec/go-clean-arch/audit"
+	mongo2 "github.com/bxcodec/go-clean-arch/internal/repository/mongo"
 	_ "github.com/go-sql-driver/mysql"
 	"github.com/labstack/echo/v4"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 
 	mysqlRepo "github.com/bxcodec/go-clean-arch/internal/repository/mysql"
 
@@ -59,6 +64,17 @@ func main() {
 			log.Fatal("got error when closing the DB connection", err)
 		}
 	}()
+
+	// prepare mongodb
+	mongoURL := os.Getenv("MONGODB_URL")
+	slog.Info("Connecting to MongoDB")
+	clientOptions := options.Client().ApplyURI(mongoURL).SetTimeout(defaultTimeout)
+	client, err := mongo.Connect(clientOptions)
+	if err != nil {
+		slog.Error("Cannot connect to to MongoDB: ", "Error", err.Error())
+	}
+
+	slog.Info("You successfully connected to MongoDB!")
 	// prepare echo
 
 	e := echo.New()
@@ -75,10 +91,14 @@ func main() {
 	// Prepare Repository
 	authorRepo := mysqlRepo.NewAuthorRepository(dbConn)
 	articleRepo := mysqlRepo.NewArticleRepository(dbConn)
+	_ = mongo2.NewArticleRepository(client.Database("core"))
+	auditRepository := mongo2.NewAuditRepository(client.Database("core"))
 
 	// Build service Layer
 	svc := article.NewService(articleRepo, authorRepo)
+	auditSvc := audit.NewService(auditRepository)
 	rest.NewArticleHandler(e, svc)
+	rest.NewAuditHandler(e, auditSvc)
 
 	// Start Server
 	address := os.Getenv("SERVER_ADDRESS")

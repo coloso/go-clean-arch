@@ -1,4 +1,3 @@
-version: "3.7"
 services:
   web:
     image: go-clean-arch
@@ -10,6 +9,17 @@ services:
         condition: service_healthy
     volumes:
       - ./config.json:/app/config.json
+
+  mongo:
+    image: mongo:8.0
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: password
+    volumes:
+      - "mongo-dev-volume:/data/db"
 
   mysql:
     image: mysql:8.3
@@ -28,3 +38,6 @@ services:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       timeout: 5s
       retries: 10
+
+volumes:
+  mongo-dev-volume:
